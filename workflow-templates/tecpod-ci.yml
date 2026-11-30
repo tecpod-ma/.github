@@ -4,7 +4,7 @@ name: CI
 # Dependabot mineures/patch une fois la CI verte.
 on:
   push:
-    branches: [main]
+    branches: [$default-branch]
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -26,13 +26,16 @@ jobs:
       - uses: actions/checkout@v5
       - id: d
         run: |
-          has() { [ -n "$(find . -maxdepth "$1" -not -path '*/node_modules/*' -not -path '*/vendor/*' -name "$2" -print -quit)" ] && echo true || echo false; }
+          has() {
+            if [ -n "$(find . -maxdepth "$1" -not -path '*/node_modules/*' -not -path '*/vendor/*' -name "$2" -print -quit)" ]; then echo true; else echo false; fi
+          }
           ODOO=$(has 3 '__manifest__.py')
           echo "node=$([ -f package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "odoo=$ODOO" >> "$GITHUB_OUTPUT"
           PY=false; if [ "$ODOO" = false ] && { [ -f pyproject.toml ] || [ -f requirements.txt ] || [ -f setup.py ]; }; then PY=true; fi
           echo "python=$PY" >> "$GITHUB_OUTPUT"
-          echo "php=$( [ -f composer.json ] && echo true || has 5 '*.php')" >> "$GITHUB_OUTPUT"
+          if [ -f composer.json ]; then PHP=true; else PHP=$(has 5 '*.php'); fi
+          echo "php=$PHP" >> "$GITHUB_OUTPUT"
           DN=$(has 4 '*.sln'); [ "$DN" = false ] && DN=$(has 4 '*.csproj')
           echo "dotnet=$DN" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
@@ -40,25 +43,25 @@ jobs:
   node:
     needs: detect
     if: needs.detect.outputs.node == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-node.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-node.yml@v1
   python:
     needs: detect
     if: needs.detect.outputs.python == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-python.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-python.yml@v1
   odoo:
     needs: detect
     if: needs.detect.outputs.odoo == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-odoo.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-odoo.yml@v1
     with:
       odoo-version: "17.0"   # ← adapter à la version Odoo du projet
   php:
     needs: detect
     if: needs.detect.outputs.php == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-php.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-php.yml@v1
   dotnet:
     needs: detect
     if: needs.detect.outputs.dotnet == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-dotnet.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-dotnet.yml@v1
 
   ci-ok:
     name: CI OK
