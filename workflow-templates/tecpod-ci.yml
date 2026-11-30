@@ -32,8 +32,8 @@ jobs:
           echo "odoo=$ODOO" >> "$GITHUB_OUTPUT"
           PY=false; if [ "$ODOO" = false ] && { [ -f pyproject.toml ] || [ -f requirements.txt ] || [ -f setup.py ]; }; then PY=true; fi
           echo "python=$PY" >> "$GITHUB_OUTPUT"
-          echo "php=$( [ -f composer.json ] && echo true || has 3 '*.php')" >> "$GITHUB_OUTPUT"
-          DN=$(has 3 '*.sln'); [ "$DN" = false ] && DN=$(has 3 '*.csproj')
+          echo "php=$( [ -f composer.json ] && echo true || has 5 '*.php')" >> "$GITHUB_OUTPUT"
+          DN=$(has 4 '*.sln'); [ "$DN" = false ] && DN=$(has 4 '*.csproj')
           echo "dotnet=$DN" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
@@ -74,7 +74,7 @@ jobs:
   dependabot-automerge:
     name: Fusion auto Dependabot (patch/minor)
     needs: ci-ok
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    if: always() && needs.ci-ok.result == 'success' && github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write
