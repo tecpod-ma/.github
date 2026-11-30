@@ -1,0 +1,31 @@
+name: Release
+# Versionne les workflows partagés. À chaque release vX.Y.Z, le tag majeur vX est déplacé :
+# les dépôts qui appellent « @v1 » reçoivent automatiquement les corrections compatibles.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - if: steps.rp.outputs.release_created
+        uses: actions/checkout@v5
+      - name: Déplacement du tag majeur v${{ steps.rp.outputs.major }}
+        if: steps.rp.outputs.release_created
+        env:
+          MAJOR: v${{ steps.rp.outputs.major }}
+          TAG: ${{ steps.rp.outputs.tag_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -fa "$MAJOR" -m "$MAJOR → $TAG" "$TAG"
+          git push -f origin "$MAJOR"

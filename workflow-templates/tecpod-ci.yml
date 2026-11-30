@@ -4,7 +4,7 @@ name: CI
 # Dependabot mineures/patch une fois la CI verte.
 on:
   push:
-    branches: [main]
+    branches: [$default-branch]
   pull_request:
   workflow_dispatch:
 concurrency:
@@ -40,25 +40,25 @@ jobs:
   node:
     needs: detect
     if: needs.detect.outputs.node == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-node.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-node.yml@v1
   python:
     needs: detect
     if: needs.detect.outputs.python == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-python.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-python.yml@v1
   odoo:
     needs: detect
     if: needs.detect.outputs.odoo == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-odoo.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-odoo.yml@v1
     with:
       odoo-version: "17.0"   # ← adapter à la version Odoo du projet
   php:
     needs: detect
     if: needs.detect.outputs.php == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-php.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-php.yml@v1
   dotnet:
     needs: detect
     if: needs.detect.outputs.dotnet == 'true'
-    uses: tecpod-ma/.github/.github/workflows/reusable-dotnet.yml@main
+    uses: tecpod-ma/.github/.github/workflows/reusable-dotnet.yml@v1
 
   ci-ok:
     name: CI OK

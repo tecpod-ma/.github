@@ -1,0 +1,63 @@
+name: Validation
+# Contrôle qualité du dépôt .github : syntaxe des workflows, fichiers YAML et liens Markdown internes.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  actionlint:
+    name: Workflows (actionlint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Installation d'actionlint
+        run: bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+      - name: Analyse
+        run: ./actionlint -color .github/workflows/*.yml workflow-templates/*.yml
+
+  yaml:
+    name: Fichiers YAML et JSON
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Analyse
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys, yaml
+          errors = 0
+          for f in sorted(glob.glob("**/*.yml", recursive=True) + glob.glob(".github/**/*.yml", recursive=True)):
+              try:
+                  yaml.safe_load(open(f, encoding="utf-8"))
+              except Exception as e:
+                  errors += 1
+                  print(f"::error file={f}::{e}")
+          for f in sorted(glob.glob("**/*.json", recursive=True) + glob.glob(".*.json")):
+              try:
+                  json.load(open(f, encoding="utf-8"))
+              except Exception as e:
+                  errors += 1
+                  print(f"::error file={f}::{e}")
+          labels = yaml.safe_load(open("labels.yml", encoding="utf-8"))
+          names = [l["name"] for l in labels]
+          if len(names) != len(set(names)):
+              errors += 1
+              print("::error file=labels.yml::Label en double")
+          print(f"{errors} erreur(s)")
+          sys.exit(1 if errors else 0)
+          PY
+
+  links:
+    name: Liens Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --include-fragments "./**/*.md"
+          fail: true
