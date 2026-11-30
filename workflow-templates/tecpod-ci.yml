@@ -1,0 +1,89 @@
+name: CI
+# Détecte automatiquement la/les technologie(s) du dépôt et lance la CI correspondante
+# (workflows centralisés dans tecpod-ma/.github). Fusionne aussi automatiquement les mises à jour
+# Dependabot mineures/patch une fois la CI verte.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  detect:
+    name: Détection de la stack
+    runs-on: ubuntu-latest
+    outputs:
+      node: ${{ steps.d.outputs.node }}
+      python: ${{ steps.d.outputs.python }}
+      odoo: ${{ steps.d.outputs.odoo }}
+      php: ${{ steps.d.outputs.php }}
+      dotnet: ${{ steps.d.outputs.dotnet }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: d
+        run: |
+          has() { [ -n "$(find . -maxdepth "$1" -not -path '*/node_modules/*' -not -path '*/vendor/*' -name "$2" -print -quit)" ] && echo true || echo false; }
+          ODOO=$(has 3 '__manifest__.py')
+          echo "node=$([ -f package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "odoo=$ODOO" >> "$GITHUB_OUTPUT"
+          PY=false; if [ "$ODOO" = false ] && { [ -f pyproject.toml ] || [ -f requirements.txt ] || [ -f setup.py ]; }; then PY=true; fi
+          echo "python=$PY" >> "$GITHUB_OUTPUT"
+          echo "php=$( [ -f composer.json ] && echo true || has 3 '*.php')" >> "$GITHUB_OUTPUT"
+          DN=$(has 3 '*.sln'); [ "$DN" = false ] && DN=$(has 3 '*.csproj')
+          echo "dotnet=$DN" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+
+  node:
+    needs: detect
+    if: needs.detect.outputs.node == 'true'
+    uses: tecpod-ma/.github/.github/workflows/reusable-node.yml@main
+  python:
+    needs: detect
+    if: needs.detect.outputs.python == 'true'
+    uses: tecpod-ma/.github/.github/workflows/reusable-python.yml@main
+  odoo:
+    needs: detect
+    if: needs.detect.outputs.odoo == 'true'
+    uses: tecpod-ma/.github/.github/workflows/reusable-odoo.yml@main
+    with:
+      odoo-version: "17.0"   # ← adapter à la version Odoo du projet
+  php:
+    needs: detect
+    if: needs.detect.outputs.php == 'true'
+    uses: tecpod-ma/.github/.github/workflows/reusable-php.yml@main
+  dotnet:
+    needs: detect
+    if: needs.detect.outputs.dotnet == 'true'
+    uses: tecpod-ma/.github/.github/workflows/reusable-dotnet.yml@main
+
+  ci-ok:
+    name: CI OK
+    needs: [detect, node, python, odoo, php, dotnet]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Résultat global
+        run: |
+          echo '${{ toJSON(needs) }}'
+          if ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}; then exit 1; fi
+
+  dependabot-automerge:
+    name: Fusion auto Dependabot (patch/minor)
+    needs: ci-ok
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v2
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: gh pr merge --squash --delete-branch "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

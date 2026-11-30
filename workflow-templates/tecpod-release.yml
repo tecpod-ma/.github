@@ -1,0 +1,18 @@
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+jobs:
+  release:
+    uses: tecpod-ma/.github/.github/workflows/reusable-release.yml@main
+  # Exemple d'étape post-release (déploiement, publication de paquet…) :
+  # deploy:
+  #   needs: release
+  #   if: needs.release.outputs.release_created == 'true'
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - run: echo "Déploiement de ${{ needs.release.outputs.tag_name }}"

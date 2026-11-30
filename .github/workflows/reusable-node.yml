@@ -1,0 +1,30 @@
+name: Reusable · Node.js CI
+on:
+  workflow_call:
+    inputs:
+      node-version: { type: string, default: "lts/*" }
+      working-directory: { type: string, default: "." }
+permissions: { contents: read }
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: "${{ inputs.working-directory }}" } }
+    steps:
+      - uses: actions/checkout@v5
+      - name: Détection du gestionnaire de paquets
+        id: pm
+        run: |
+          if   [ -f pnpm-lock.yaml ];    then echo "pm=pnpm" >> "$GITHUB_OUTPUT"; echo "install=pnpm install --frozen-lockfile" >> "$GITHUB_OUTPUT"
+          elif [ -f yarn.lock ];         then echo "pm=yarn" >> "$GITHUB_OUTPUT"; echo "install=yarn install --immutable" >> "$GITHUB_OUTPUT"
+          elif [ -f package-lock.json ]; then echo "pm=npm"  >> "$GITHUB_OUTPUT"; echo "install=npm ci" >> "$GITHUB_OUTPUT"
+          else                                echo "pm=npm"  >> "$GITHUB_OUTPUT"; echo "install=npm install" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.pm.outputs.pm != 'npm'
+        run: corepack enable
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ inputs.node-version }}
+      - run: ${{ steps.pm.outputs.install }}
+      - run: ${{ steps.pm.outputs.pm }} run --if-present lint
+      - run: ${{ steps.pm.outputs.pm }} run --if-present typecheck
+      - run: ${{ steps.pm.outputs.pm }} run --if-present test
+      - run: ${{ steps.pm.outputs.pm }} run --if-present build

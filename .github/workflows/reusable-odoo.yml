@@ -1,0 +1,48 @@
+name: Reusable · Odoo CI
+on:
+  workflow_call:
+    inputs:
+      odoo-version: { type: string, default: "17.0", description: "Version Odoo (image Docker officielle)" }
+      addons-path: { type: string, default: ".", description: "Dossier contenant les modules" }
+      run-tests: { type: boolean, default: true }
+permissions: { contents: read }
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pylint-odoo ruff
+      - name: Ruff (erreurs bloquantes)
+        run: ruff check --output-format=github --select E9,F63,F7,F82 "${{ inputs.addons-path }}"
+      - name: pylint-odoo
+        run: |
+          MODULES=$(find "${{ inputs.addons-path }}" -maxdepth 2 -name '__manifest__.py' -exec dirname {} \;)
+          if [ -z "$MODULES" ]; then echo "Aucun module Odoo"; exit 0; fi
+          pylint --load-plugins=pylint_odoo --disable=all --enable=odoolint \
+            --valid-odoo-versions="${{ inputs.odoo-version }}" $MODULES
+  test:
+    if: inputs.run-tests
+    needs: lint
+    runs-on: ubuntu-latest
+    container: { image: "odoo:${{ inputs.odoo-version }}", options: "--user root" }
+    services:
+      db:
+        image: postgres:16
+        env: { POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres }
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Dépendances Python des modules
+        run: if [ -f requirements.txt ]; then pip install --break-system-packages -r requirements.txt || pip install -r requirements.txt; fi
+      - name: Installation et tests des modules
+        run: |
+          ADDONS=$(realpath "${{ inputs.addons-path }}")
+          MODULES=$(find "$ADDONS" -maxdepth 2 -name '__manifest__.py' -exec dirname {} \; | xargs -r -n1 basename | paste -sd, -)
+          if [ -z "$MODULES" ]; then echo "Aucun module Odoo"; exit 0; fi
+          echo "Modules testés : $MODULES"
+          odoo --db_host=db --db_user=odoo --db_password=odoo -d test_db \
+               --addons-path="/usr/lib/python3/dist-packages/odoo/addons,$ADDONS" \
+               -i "$MODULES" --test-enable --stop-after-init --log-level=test 2>&1 | tee odoo.log
+          if grep -qE " (ERROR|CRITICAL) test_db" odoo.log; then echo "::error::Échec des tests Odoo"; exit 1; fi

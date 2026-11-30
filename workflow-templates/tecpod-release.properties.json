@@ -1,0 +1,6 @@
+{
+  "name": "TECPOD · Release automatique",
+  "description": "Versions sémantiques, CHANGELOG et releases GitHub à partir des Conventional Commits (release-please).",
+  "iconName": "octicon tag",
+  "categories": ["Automation"]
+}

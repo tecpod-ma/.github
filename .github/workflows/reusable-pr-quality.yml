@@ -1,0 +1,60 @@
+name: Reusable · Qualité des Pull Requests
+# Titre Conventional Commits, labels automatiques (langage, zone, taille), assignation de l'auteur.
+on:
+  workflow_call:
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  title:
+    name: Titre Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v5
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        with:
+          types: |
+            feat
+            fix
+            chore
+            docs
+            refactor
+            perf
+            test
+            ci
+            build
+            style
+            revert
+          requireScope: false
+          subjectPattern: ^.+$
+  labels:
+    name: Labels automatiques
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@v5
+        with: { sync-labels: true }
+      - uses: codelytv/pr-size-labeler@v1
+        with:
+          xs_label: size/XS
+          xs_max_size: 10
+          s_label: size/S
+          s_max_size: 100
+          m_label: size/M
+          m_max_size: 500
+          l_label: size/L
+          l_max_size: 1000
+          xl_label: size/XL
+          fail_if_xl: false
+          message_if_xl: "⚠️ Cette PR est très volumineuse (1000+ lignes). Pensez à la découper pour faciliter la relecture."
+  assign:
+    name: Assigner l'auteur
+    if: github.event.action == 'opened' && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh pr edit "$PR" --repo "$REPO" --add-assignee "$AUTHOR"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}

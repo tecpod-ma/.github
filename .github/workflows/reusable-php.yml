@@ -1,0 +1,31 @@
+name: Reusable · PHP CI
+on:
+  workflow_call:
+    inputs:
+      php-version: { type: string, default: "8.3" }
+      working-directory: { type: string, default: "." }
+permissions: { contents: read }
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: "${{ inputs.working-directory }}" } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ inputs.php-version }}", tools: composer, coverage: none }
+      - name: Vérification syntaxe PHP
+        run: find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -print0 | xargs -0 -r -n1 -P4 php -l > /dev/null
+      - name: Composer
+        id: composer
+        run: |
+          if [ -f composer.json ]; then
+            composer validate --no-check-publish
+            composer install --no-interaction --prefer-dist --no-progress
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: PHPStan
+        if: steps.composer.outputs.present == 'true'
+        run: if [ -x vendor/bin/phpstan ]; then vendor/bin/phpstan analyse --no-progress; else echo "PHPStan non installé, ignoré"; fi
+      - name: PHPUnit
+        if: steps.composer.outputs.present == 'true'
+        run: if [ -x vendor/bin/phpunit ]; then vendor/bin/phpunit; else echo "PHPUnit non installé, ignoré"; fi

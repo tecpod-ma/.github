@@ -1,0 +1,6 @@
+{
+  "name": "TECPOD · CI automatique",
+  "description": "Détecte la stack (Node, Python, Odoo, PHP, .NET), lance lint/tests/build et fusionne les mises à jour Dependabot mineures.",
+  "iconName": "octicon check-circle",
+  "categories": ["JavaScript", "TypeScript", "Python", "PHP", "C#"]
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Signaler une faille de sécurité
+    url: https://tecpod.ma
+    about: Merci de ne pas publier les failles dans une issue.
+  - name: 🌐 Contact TECPOD
+    url: https://tecpod.ma
+    about: Questions commerciales et support client.

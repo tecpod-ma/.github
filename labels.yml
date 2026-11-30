@@ -1,0 +1,36 @@
+# Labels communs à tous les dépôts TECPOD (synchronisés automatiquement chaque semaine)
+- { name: "type: bug",            color: "d73a4a", description: "Dysfonctionnement" }
+- { name: "type: feature",        color: "a2eeef", description: "Nouvelle fonctionnalité" }
+- { name: "type: chore",          color: "c5def5", description: "Maintenance, refactor, outillage" }
+- { name: "type: docs",           color: "0075ca", description: "Documentation" }
+- { name: "type: security",       color: "b60205", description: "Sécurité" }
+- { name: "dependencies",         color: "0366d6", description: "Mise à jour de dépendances" }
+- { name: "github-actions",       color: "000000", description: "Mise à jour des GitHub Actions" }
+- { name: "priority: critical",   color: "b60205", description: "À traiter immédiatement" }
+- { name: "priority: high",       color: "d93f0b", description: "Priorité haute" }
+- { name: "priority: medium",     color: "fbca04", description: "Priorité moyenne" }
+- { name: "priority: low",        color: "0e8a16", description: "Priorité basse" }
+- { name: "status: triage",       color: "ededed", description: "À qualifier" }
+- { name: "status: in progress",  color: "1d76db", description: "En cours" }
+- { name: "status: blocked",      color: "e99695", description: "Bloqué" }
+- { name: "status: needs review", color: "fef2c0", description: "En attente de relecture" }
+- { name: "status: wontfix",      color: "ffffff", description: "Ne sera pas traité" }
+- { name: "status: duplicate",    color: "cfd3d7", description: "Doublon" }
+- { name: "stale",                color: "dddddd", description: "Inactif" }
+- { name: "pinned",               color: "5319e7", description: "Exclu du nettoyage automatique" }
+- { name: "lang: javascript",     color: "f1e05a", description: "JavaScript / TypeScript" }
+- { name: "lang: python",         color: "3572a5", description: "Python" }
+- { name: "lang: php",            color: "4f5d95", description: "PHP / WordPress" }
+- { name: "lang: dotnet",         color: "512bd4", description: ".NET / C#" }
+- { name: "lang: odoo",           color: "714b67", description: "Module Odoo" }
+- { name: "area: ci",             color: "bfdadc", description: "CI/CD et workflows" }
+- { name: "area: docs",           color: "bfdadc", description: "Fichiers de documentation" }
+- { name: "size/XS",              color: "3cbf00", description: "Moins de 10 lignes" }
+- { name: "size/S",               color: "5d9801", description: "Moins de 100 lignes" }
+- { name: "size/M",               color: "7f7203", description: "Moins de 500 lignes" }
+- { name: "size/L",               color: "a14c05", description: "Moins de 1000 lignes" }
+- { name: "size/XL",              color: "c32607", description: "1000 lignes ou plus" }
+- { name: "good first issue",     color: "7057ff", description: "Idéal pour débuter" }
+- { name: "help wanted",          color: "008672", description: "Aide bienvenue" }
+- { name: "autorelease: pending", color: "ededed", description: "Release en préparation (release-please)" }
+- { name: "autorelease: tagged",  color: "ededed", description: "Release publiée (release-please)" }

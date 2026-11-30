@@ -1,0 +1,9 @@
+name: 🧹 Tâche
+description: Tâche technique, maintenance, documentation
+title: "chore: "
+labels: ["type: chore"]
+body:
+  - type: textarea
+    id: task
+    attributes: { label: Description, value: "- [ ] \n- [ ] " }
+    validations: { required: true }

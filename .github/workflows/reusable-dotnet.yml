@@ -1,0 +1,19 @@
+name: Reusable · .NET CI
+on:
+  workflow_call:
+    inputs:
+      dotnet-version: { type: string, default: "8.0.x" }
+      working-directory: { type: string, default: "." }
+permissions: { contents: read }
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: "${{ inputs.working-directory }}" } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "${{ inputs.dotnet-version }}" }
+      - run: dotnet restore
+      - run: dotnet format --verify-no-changes --no-restore || echo "::warning::Formatage non conforme, lancez 'dotnet format'"
+      - run: dotnet build --no-restore --configuration Release
+      - run: dotnet test --no-build --configuration Release --verbosity normal

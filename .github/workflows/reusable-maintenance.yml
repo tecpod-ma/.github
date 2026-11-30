@@ -1,0 +1,38 @@
+name: Reusable · Maintenance
+# Synchronise les labels communs depuis <org>/.github/labels.yml et nettoie les issues/PR inactives.
+on:
+  workflow_call:
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+jobs:
+  labels:
+    name: Synchronisation des labels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ github.repository_owner }}/.github
+          path: org-config
+          sparse-checkout: labels.yml
+      - uses: crazy-max/ghaction-github-labeler@v5
+        with:
+          yaml-file: org-config/labels.yml
+          skip-delete: true
+  stale:
+    name: Issues et PR inactives
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          days-before-stale: 45
+          days-before-close: 14
+          stale-issue-label: stale
+          stale-pr-label: stale
+          exempt-issue-labels: "pinned,type: security,priority: critical,status: blocked"
+          exempt-pr-labels: "pinned,type: security"
+          stale-issue-message: "Cette issue est inactive depuis 45 jours. Elle sera fermée dans 14 jours sans activité. Ajoutez le label `pinned` pour la conserver."
+          stale-pr-message: "Cette PR est inactive depuis 45 jours. Elle sera fermée dans 14 jours sans activité."
+          close-issue-message: "Fermée automatiquement pour inactivité. Rouvrez-la si besoin."
+          close-pr-message: "Fermée automatiquement pour inactivité."
