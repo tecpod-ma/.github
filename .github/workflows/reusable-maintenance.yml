@@ -11,12 +11,12 @@ jobs:
     name: Synchronisation des labels
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/.github
           path: org-config
           sparse-checkout: labels.yml
-      - uses: crazy-max/ghaction-github-labeler@v5
+      - uses: crazy-max/ghaction-github-labeler@v6
         with:
           yaml-file: org-config/labels.yml
           skip-delete: true
@@ -24,7 +24,7 @@ jobs:
     name: Issues et PR inactives
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/stale@v9
+      - uses: actions/stale@v11
         with:
           days-before-stale: 45
           days-before-close: 14
