@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: "${{ inputs.working-directory }}" } }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with: { php-version: "${{ inputs.php-version }}", tools: composer, coverage: none }
       - name: Vérification syntaxe PHP
