@@ -10,8 +10,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "3.11" }
       - run: pip install pylint-odoo ruff
       - name: Ruff (erreurs bloquantes)
@@ -33,7 +33,7 @@ jobs:
         env: { POSTGRES_USER: odoo, POSTGRES_PASSWORD: odoo, POSTGRES_DB: postgres }
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Dépendances Python des modules
         run: if [ -f requirements.txt ]; then pip install --break-system-packages -r requirements.txt || pip install -r requirements.txt; fi
       - name: Installation et tests des modules

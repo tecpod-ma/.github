@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: "${{ inputs.working-directory }}" } }
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: { python-version: "${{ inputs.python-version }}" }
       - name: Installation
         run: |

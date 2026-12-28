@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: "${{ inputs.working-directory }}" } }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Détection du gestionnaire de paquets
         id: pm
         run: |
@@ -20,7 +20,7 @@ jobs:
           else                                echo "pm=npm"  >> "$GITHUB_OUTPUT"; echo "install=npm install" >> "$GITHUB_OUTPUT"; fi
       - if: steps.pm.outputs.pm != 'npm'
         run: corepack enable
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ inputs.node-version }}
       - run: ${{ steps.pm.outputs.install }}
